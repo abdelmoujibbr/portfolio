@@ -1,0 +1,65 @@
+---
+/**
+ * BackToTop.astro — Floating back-to-top button
+ * Appears after 500px scroll with fade-in and slide-up animation.
+ */
+---
+
+<button class="btt" id="back-to-top" aria-label="Retour en haut" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"/>
+    <polyline points="5 12 12 5 19 12"/>
+  </svg>
+</button>
+
+<script is:inline>
+(function(){
+  var btn = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 500) btn.classList.add('show');
+    else btn.classList.remove('show');
+  }, { passive: true });
+  btn.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+
+<style>
+.btt {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 900;
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(20px);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px);
+  visibility: hidden;
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.btt.show {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+.btt:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glow);
+}
+
+@media (max-width: 768px) {
+  .btt { width: 42px; height: 42px; bottom: 16px; right: 16px; }
+}
+
+:global(html[data-theme="light"]) .btt {
+  background: rgba(255,255,255,0.7);
+}
+</style>

@@ -1,0 +1,154 @@
+---
+/**
+ * Footer.astro — Three-column footer: brand, quick nav, social links
+ * Copyright bar at bottom.
+ */
+import { personalInfo, navItems, socialLinks } from "../data/portfolio";
+
+const icons: Record<string, string> = {
+  "github":   '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>',
+  "linkedin": '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  "mail":     '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+};
+
+function svg(name: string): string {
+  const inner = icons[name] || '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+}
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <div class="footer__grid">
+      <!-- Brand -->
+      <div class="footer__brand">
+        <a href="#hero" class="footer__logo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="url(#footer-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <defs><linearGradient id="footer-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>{personalInfo.firstName}<span class="logo-dot">.</span></span>
+        </a>
+        <p class="footer__desc">{personalInfo.title} — {personalInfo.location}</p>
+      </div>
+
+      <!-- Quick nav -->
+      <div class="footer__nav">
+        <h4 class="footer__heading">Navigation</h4>
+        <ul class="footer__links">
+          {navItems.map(item => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Social -->
+      <div class="footer__connect">
+        <h4 class="footer__heading">Connexion</h4>
+        <ul class="footer__social-list">
+          {socialLinks.map(link => (
+            <li>
+              <a href={link.url} target="_blank" rel="noopener noreferrer" class="footer__social-link">
+                <Fragment set:html={svg(link.icon)} />
+                <span>{link.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="footer__bar">
+      <p>&copy; {year} {personalInfo.firstName} {personalInfo.lastName}. Tous droits réservés.</p>
+      <p class="footer__credits">Built with <span class="gradient-text">Astro</span> &middot; Deployed on <span class="gradient-text">Vercel</span></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+.footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(20px);
+  padding: 60px 0 0;
+}
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+/* Brand */
+.footer__logo {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 1.1rem;
+  color: var(--color-text);
+  margin-bottom: 12px;
+}
+.footer__logo:hover { color: var(--color-text); }
+.logo-dot { color: var(--color-primary); }
+.footer__desc {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Headings */
+.footer__heading {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+}
+
+/* Links */
+.footer__links { list-style: none; }
+.footer__links li { margin-bottom: 8px; }
+.footer__links a {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  transition: color 0.2s, padding-left 0.2s;
+}
+.footer__links a:hover {
+  color: var(--color-primary);
+  padding-left: 4px;
+}
+
+/* Social */
+.footer__social-list { list-style: none; }
+.footer__social-list li { margin-bottom: 8px; }
+.footer__social-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  transition: color 0.2s, padding-left 0.2s;
+}
+.footer__social-link:hover {
+  color: var(--color-primary);
+  padding-left: 4px;
+}
+
+/* Bottom bar */
+.footer__bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+.footer__credits { font-size: 0.82rem; }
+
+@media (max-width: 768px) {
+  .footer__grid { grid-template-columns: 1fr; gap: 28px; }
+  .footer__bar { flex-direction: column; gap: 8px; text-align: center; }
+}
+
+:global(html[data-theme="light"]) .footer {
+  background: rgba(255,255,255,0.6);
+}
+</style>

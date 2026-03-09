@@ -1,0 +1,387 @@
+---
+/**
+ * Contact.astro — Two-column: info cards + form (formsubmit.co AJAX)
+ * Toast overlay for success/error feedback.
+ */
+import { personalInfo, socialLinks } from "../data/portfolio";
+
+const icons: Record<string, string> = {
+  "mail":     '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  "phone":    '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  "map-pin":  '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  "github":   '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>',
+  "linkedin": '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  "send":     '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+};
+
+function svg(name: string, size = 22): string {
+  const inner = icons[name] || '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+}
+
+const contactCards = [
+  { icon: "mail", label: "Email", value: personalInfo.emails[0], href: `mailto:${personalInfo.emails[0]}` },
+  ...(personalInfo.phone ? [{ icon: "phone", label: "Téléphone", value: personalInfo.phone, href: `tel:${personalInfo.phone}` }] : []),
+  { icon: "map-pin", label: "Localisation", value: personalInfo.location, href: undefined },
+];
+
+// formsubmit.co email (use first email)
+const formEmail = personalInfo.emails[0];
+---
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section__header animate-on-scroll">
+      <p class="section__label">
+        <Fragment set:html={svg("mail", 18)} />
+        Contact
+      </p>
+      <h2 class="section__title">Restons en <span class="gradient-text">Contact</span></h2>
+      <p class="section__subtitle">N'hésitez pas à me contacter pour toute question ou opportunité.</p>
+    </div>
+
+    <div class="contact__grid">
+      <!-- Info column -->
+      <div class="contact__info stagger-children">
+        {contactCards.map(card => (
+          <div class="contact__card animate-on-scroll">
+            <div class="contact__icon-wrap">
+              <Fragment set:html={svg(card.icon)} />
+            </div>
+            <div>
+              <span class="contact__label">{card.label}</span>
+              {card.href ? (
+                <a href={card.href} class="contact__value">{card.value}</a>
+              ) : (
+                <span class="contact__value">{card.value}</span>
+              )}
+            </div>
+          </div>
+        ))}
+
+        <!-- Social links -->
+        <div class="contact__social animate-on-scroll">
+          {socialLinks.map(link => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" class="contact__social-btn" aria-label={link.label}>
+              <Fragment set:html={svg(link.icon, 20)} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Form column -->
+      <form class="contact__form animate-on-scroll" id="contact-form" data-email={formEmail}>
+        <!-- Honeypot -->
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <div class="contact__field">
+          <label class="contact__field-label" for="contact-name">Nom</label>
+          <input type="text" id="contact-name" name="name" required class="contact__input" placeholder="Votre nom" />
+        </div>
+        <div class="contact__field">
+          <label class="contact__field-label" for="contact-email">Email</label>
+          <input type="email" id="contact-email" name="email" required class="contact__input" placeholder="votre@email.com" />
+        </div>
+        <div class="contact__field">
+          <label class="contact__field-label" for="contact-subject">Sujet</label>
+          <input type="text" id="contact-subject" name="_subject" required class="contact__input" placeholder="Sujet du message" />
+        </div>
+        <div class="contact__field">
+          <label class="contact__field-label" for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" required class="contact__input contact__textarea" rows="5" placeholder="Votre message..."></textarea>
+        </div>
+        <button type="submit" class="contact__submit" id="contact-submit">
+          <Fragment set:html={svg("send", 18)} />
+          <span>Envoyer</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast overlay -->
+  <div class="toast-overlay" id="toast-overlay" aria-hidden="true">
+    <div class="toast-backdrop" id="toast-backdrop"></div>
+    <div class="toast-box" id="toast-box">
+      <button class="toast-close" id="toast-close" aria-label="Fermer" type="button">&times;</button>
+      <div class="toast-icon" id="toast-icon"></div>
+      <p class="toast-msg" id="toast-msg"></p>
+      <button class="toast-btn" id="toast-btn" type="button">OK</button>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+(function(){
+  var form = document.getElementById('contact-form');
+  var btn = document.getElementById('contact-submit');
+  var overlay = document.getElementById('toast-overlay');
+  var backdrop = document.getElementById('toast-backdrop');
+  var box = document.getElementById('toast-box');
+  var toastIcon = document.getElementById('toast-icon');
+  var toastMsg = document.getElementById('toast-msg');
+  var toastClose = document.getElementById('toast-close');
+  var toastBtn = document.getElementById('toast-btn');
+  var email = form.getAttribute('data-email');
+
+  function showToast(success, msg){
+    toastIcon.innerHTML = success
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    toastMsg.textContent = msg;
+    overlay.setAttribute('aria-hidden','false');
+    overlay.classList.add('open');
+  }
+  function hideToast(){
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden','true');
+  }
+  toastClose.addEventListener('click', hideToast);
+  toastBtn.addEventListener('click', hideToast);
+  backdrop.addEventListener('click', hideToast);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) hideToast(); });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var data = new FormData(form);
+    var obj = {};
+    data.forEach(function(v,k){ obj[k]=v; });
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span><span>Envoi…</span>';
+
+    fetch('https://formsubmit.co/ajax/' + email, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(obj)
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d.success){
+        showToast(true, 'Message envoyé avec succès ! Je vous répondrai bientôt.');
+        form.reset();
+      } else {
+        showToast(false, 'Une erreur est survenue. Réessayez.');
+      }
+    })
+    .catch(function(){
+      showToast(false, 'Erreur réseau. Vérifiez votre connexion.');
+    })
+    .finally(function(){
+      btn.disabled = false;
+      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Envoyer</span>';
+    });
+  });
+})();
+</script>
+
+<style>
+.contact__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* Info cards */
+.contact__card {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  margin-bottom: 16px;
+}
+.contact__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(59,130,246,0.25);
+}
+.contact__icon-wrap {
+  flex-shrink: 0;
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  background: var(--color-glow);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.contact__card:hover .contact__icon-wrap {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(59,130,246,0.3);
+}
+.contact__label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.contact__value {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+a.contact__value:hover { color: var(--color-primary); }
+
+/* Social buttons */
+.contact__social {
+  display: flex; gap: 12px; margin-top: 8px;
+}
+.contact__social-btn {
+  width: 48px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  transition: transform 0.2s, box-shadow 0.2s, color 0.2s, border-color 0.2s;
+}
+.contact__social-btn:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Form */
+.contact__form {
+  padding: 32px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+}
+.contact__field { margin-bottom: 20px; }
+.contact__field-label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.contact__input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(15,23,42,0.4);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.contact__input::placeholder { color: var(--color-text-muted); opacity: 0.5; }
+.contact__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+.contact__textarea { resize: vertical; min-height: 120px; }
+
+.contact__submit {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px;
+  border: none; border-radius: var(--radius-sm);
+  background: var(--gradient-primary);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.95rem; font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.contact__submit:hover {
+  box-shadow: 0 0 30px rgba(59,130,246,0.4);
+  transform: translateY(-1px);
+}
+.contact__submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =================================================================
+   Toast overlay
+   ================================================================= */
+.toast-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  visibility: hidden; pointer-events: none;
+}
+.toast-overlay.open { visibility: visible; pointer-events: auto; }
+
+.toast-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity 0.3s;
+}
+.toast-overlay.open .toast-backdrop { opacity: 1; }
+
+.toast-box {
+  position: relative;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(20px);
+  padding: 40px 32px;
+  text-align: center;
+  max-width: 400px; width: 90%;
+  transform: scale(0.8) translateY(20px);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+}
+.toast-overlay.open .toast-box {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+.toast-close {
+  position: absolute; top: 12px; right: 16px;
+  background: none; border: none;
+  color: var(--color-text-muted); font-size: 1.5rem;
+  cursor: pointer; line-height: 1;
+}
+.toast-icon { margin-bottom: 16px; }
+.toast-msg {
+  color: var(--color-text);
+  font-size: 1rem;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.toast-btn {
+  padding: 10px 32px;
+  border: none; border-radius: var(--radius-sm);
+  background: var(--gradient-primary);
+  color: #fff; font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.3s;
+}
+.toast-btn:hover { box-shadow: 0 0 20px rgba(59,130,246,0.4); }
+
+@media (max-width: 768px) {
+  .contact__grid { grid-template-columns: 1fr; }
+  .contact__form { padding: 24px; }
+}
+
+:global(html[data-theme="light"]) .contact__card,
+:global(html[data-theme="light"]) .contact__form {
+  background: rgba(255,255,255,0.7);
+}
+:global(html[data-theme="light"]) .contact__input {
+  background: rgba(241,245,249,0.8);
+}
+:global(html[data-theme="light"]) .toast-box {
+  background: rgba(255,255,255,0.9);
+}
+</style>
